@@ -77,4 +77,9 @@ def report(request, question_id):
 def report_submit(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
     question.report_set.create(username=request.POST["username"], problem=request.POST["problem"])
-    return render(request, "polls/reportsubmit.html", {"question": question})
+    return HttpResponseRedirect(reverse("polls:reportsubmitconfirm", args=(question.id,)))
+
+
+class ReportSubmitConfirmView(generic.DetailView):
+    model = Question
+    template_name = "polls/reportsubmitconfirm.html"
