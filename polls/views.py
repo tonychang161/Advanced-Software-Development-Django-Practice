@@ -4,7 +4,8 @@ from django.urls import reverse
 from django.views import generic
 from django.utils import timezone
 
-from .models import Choice, Question
+from .models import Question, Choice, Report
+from .forms import ReportForm
 
 class IndexView(generic.ListView):
     template_name = "polls/index.html"
@@ -52,3 +53,28 @@ def vote(request, question_id):
         # with POST data. This prevents data from being posted twice if a
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))  
+
+
+def report(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    if request.method == "POST":
+        # create a form instance and populate it with data from the request:
+        form = ReportForm(request.POST)
+        # check whether it's valid:
+        if form.is_valid():
+            # process the data in form.cleaned_data as required
+            # ...
+            # redirect to a new URL:
+            return HttpResponseRedirect("/reportsubmit/")
+
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        form = ReportForm()
+
+    return render(request, "polls/report.html", {"form": form, "question": question})
+
+
+def report_submit(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    question.report_set.create(username=request.POST["username"], problem=request.POST["problem"])
+    return render(request, "polls/reportsubmit.html", {"question": question})

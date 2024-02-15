@@ -23,3 +23,12 @@ class Choice(models.Model):
     def __str__(self):
         return self.choice_text
     
+
+class Report(models.Model):
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    username = models.CharField(max_length=100)
+    problem = models.CharField(max_length=1000)
+
+    def __str__(self):
+        return f"{self.username}: {self.problem}"
+    
