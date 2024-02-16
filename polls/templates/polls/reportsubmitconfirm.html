@@ -1,3 +1,34 @@
-<p>Your report for "{{ question.question_text }}" has been submitted</p>
+{% load static %}
+{% load bootstrap5 %}
 
-<a href="{% url 'polls:index' %}">Back to questions</a>
+{# Load CSS and JavaScript #}
+{% bootstrap_css %}
+{% bootstrap_javascript %}
+
+<ul class="nav nav-tabs">
+    <li class="nav-item">
+      <a class="nav-link active" href="{% url 'polls:index' %}">Home</a>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Questions</a>
+        <ul class="dropdown-menu">
+            {% if latest_question_list %}
+                {% for question in latest_question_list %}
+                    <a href="{% url 'polls:detail' question.id%}" class="dropdown-item">
+                        {{ question.question_text }}
+                    </a>
+                {% endfor %}
+            {% else %}
+                <p>No polls are available.</p>
+            {% endif %}
+        </ul>
+    </li>
+</ul>
+
+<div class="container-fluid p-5 my-5 bg-black text-white">
+    <p class="display-4">Your report for "{{ question.question_text }}" has been submitted</p>
+    <a href="{% url 'polls:index' %}">Back to questions</a>
+</div>
+<footer class="fixed-bottom">
+    <p>Tony Chang© 2024</p>
+</footer>

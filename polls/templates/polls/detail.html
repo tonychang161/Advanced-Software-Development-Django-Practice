@@ -1,16 +1,49 @@
-<form action="{% url 'polls:vote' question.id %}" method="post">
-    {% csrf_token %}
-    <fieldset>
-        <legend><h1>{{ question.question_text }}</h1></legend>
-        {% if error_message %}<p><strong>{{ error_message }}</strong></p>{% endif %}
-        {% for choice in question.choice_set.all %}
-            <input type="radio" name="choice" id="choice{{ forloop.counter }}" value="{{ choice.id }}">
-            <label for="choice{{ forloop.counter }}">{{ choice.choice_text }}</label><br>
-        {% endfor %}
-    </fieldset>
-    <input type="submit" value="Vote">
-</form>
-<a href="{% url 'polls:report' question.id %}">
-    <button>Report</button>
-</a>
+{% load static %}
+{% load bootstrap5 %}
 
+{# Load CSS and JavaScript #}
+{% bootstrap_css %}
+{% bootstrap_javascript %}
+
+<ul class="nav nav-tabs">
+    <li class="nav-item">
+      <a class="nav-link active" href="{% url 'polls:index' %}">Home</a>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Questions</a>
+        <ul class="dropdown-menu">
+            {% if latest_question_list %}
+                {% for question in latest_question_list %}
+                    <a href="{% url 'polls:detail' question.id%}" class="dropdown-item">
+                        {{ question.question_text }}
+                    </a>
+                {% endfor %}
+            {% else %}
+                <p>No polls are available.</p>
+            {% endif %}
+        </ul>
+    </li>
+</ul>
+
+<div class="container-fluid p-5 my-5 bg-black text-white">
+    <form action="{% url 'polls:vote' question.id %}" method="post" class="form">
+        {% csrf_token %}
+        <fieldset>
+            <legend><h1 class="display-1">{{ question.question_text }}</h1></legend>
+            {% if error_message %}<p><strong>{{ error_message }}</strong></p>{% endif %}
+            {% for choice in question.choice_set.all %}
+            <div class="form-check">
+                <input type="radio" name="choice" class="form-check-input" id="choice{{ forloop.counter }}" value="{{ choice.id }}">
+                <label class="form-label" for="choice{{ forloop.counter }}">{{ choice.choice_text }}</label><br>
+            </div>
+            {% endfor %}
+        </fieldset>
+        <input type="submit" value="Vote" class="btn btn-primary">
+    </form>
+    <a href="{% url 'polls:report' question.id %}">
+        <button class="btn btn-danger">Report</button>
+    </a>
+</div>
+<footer class="fixed-bottom">
+    <p>Tony Chang© 2024</p>
+</footer>

@@ -1,9 +1,41 @@
-<h1>{{ question.question_text }}</h1>
+{% load static %}
+{% load bootstrap5 %}
 
-<ul>
-{% for choice in question.choice_set.all %}
-    <li>{{ choice.choice_text }} -- {{ choice.votes }} vote{{ choice.votes|pluralize }}</li>
-{% endfor %}
+{# Load CSS and JavaScript #}
+{% bootstrap_css %}
+{% bootstrap_javascript %}
+
+<ul class="nav nav-tabs">
+    <li class="nav-item">
+      <a class="nav-link active" href="{% url 'polls:index' %}">Home</a>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Questions</a>
+        <ul class="dropdown-menu">
+            {% if latest_question_list %}
+                {% for question in latest_question_list %}
+                    <a href="{% url 'polls:detail' question.id%}" class="dropdown-item">
+                        {{ question.question_text }}
+                    </a>
+                {% endfor %}
+            {% else %}
+                <p>No polls are available.</p>
+            {% endif %}
+        </ul>
+    </li>
 </ul>
 
-<a href="{% url 'polls:detail' question.id %}">Vote again?</a>
+<div class="container-fluid p-5 my-5 bg-black text-white">
+    <h1 class="display-1">{{ question.question_text }}</h1>
+
+    <ul class="list-group">
+    {% for choice in question.choice_set.all %}
+        <li>{{ choice.choice_text }} -- {{ choice.votes }} vote{{ choice.votes|pluralize }}</li>
+    {% endfor %}
+    </ul>
+
+    <a href="{% url 'polls:detail' question.id %}">Vote again?</a>
+</div>
+<footer class="fixed-bottom">
+    <p>Tony Chang© 2024</p>
+</footer>

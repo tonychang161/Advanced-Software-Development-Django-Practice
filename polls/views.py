@@ -16,21 +16,16 @@ class IndexView(generic.ListView):
         return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
 
 
-class DetailView(generic.DetailView):
-    model = Question
-    template_name = "polls/detail.html"
-
-    def get_queryset(self):
-        """
-        Excludes any questions that aren't published yet.
-        """
-        return Question.objects.filter(pub_date__lte=timezone.now())
+def detail(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    latest_question_list = Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
+    return render(request, "polls/detail.html", {"question": question, "latest_question_list": latest_question_list})
 
 
-class ResultsView(generic.DetailView):
-    model = Question
-    template_name = "polls/results.html"
-
+def result(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    latest_question_list = Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
+    return render(request, "polls/results.html", {"question": question, "latest_question_list": latest_question_list})
 
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
@@ -57,6 +52,7 @@ def vote(request, question_id):
 
 def report(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
+    latest_question_list = Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
     if request.method == "POST":
         # create a form instance and populate it with data from the request:
         form = ReportForm(request.POST)
@@ -71,7 +67,7 @@ def report(request, question_id):
     else:
         form = ReportForm()
 
-    return render(request, "polls/report.html", {"form": form, "question": question})
+    return render(request, "polls/report.html", {"form": form, "question": question, "latest_question_list": latest_question_list})
 
 
 def report_submit(request, question_id):
